@@ -11,12 +11,16 @@
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
     "mongodb": "^8.0.0",
     "mongoose": "^9.14.1"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
     "tsx": "^4.20.0",
     "typescript": "^7.1.2"
