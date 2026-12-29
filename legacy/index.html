@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153c3a">
+<title>Dental Clinic — кабінет клініки</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#dashboard"><span class="brand-symbol" id="brand-icon"></span><span>Dental Clinic<small>CLINIC WORKSPACE</small></span></a>
+<div class="clinic"><span class="clinic-icon" id="clinic-icon"></span><div><small>ВАША КЛІНІКА</small><strong>Dental Clinic</strong></div></div>
+<div class="nav-caption">РОБОЧИЙ ПРОСТІР</div>
+<nav id="navigation" aria-label="Навігація"></nav>
+<div class="side-footer"><span class="avatar">ДП</span><div><b>Адміністратор</b><small>Демо-профіль</small></div></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><button class="menu-button" id="menu-toggle" aria-label="Меню"></button><div class="breadcrumb">Робочий простір <span>/</span> <b id="crumb">Огляд</b></div><div class="top-actions"><span class="demo-pill"><i></i> Демо-режим</span><button class="round-button" id="quick-search" aria-label="Пошук пацієнта"></button><span class="avatar top-avatar">ДП</span></div></header>
+<main id="main"></main>
+</div>
+</div>
+<div class="modal-backdrop" id="backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="round-button" id="close-modal" aria-label="Закрити"></button></div><div id="modal-body"></div></section></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+export type Doctor = { id: string; name: string; specialty: string };
+export type Patient = { id: string; name: string; birth: string; phone: string; notes?: string; form043?: Record<string,string> };
+export type Service = { id: string; name: string; price: number };
+export type Appointment = { id: string; patient: string; doctor: string; date: string; time: string; duration: number; service: string; status: string };
+export type TreatmentRecord = { id: string; patient: string; doctor: string; date: string; title: string; text: string; rx: string; amount: number };
+export type Plan = { id: string; patient: string; doctor: string; date: string; amount: number; exam: string; description: string };
+export type Invoice = { id: string; number: string; patient: string; doctor: string; service: string; date: string; amount: number; description: string; status: string };
+export type Tooth = Record<string,string>;
+export type Perio = { id: string; patient: string; teeth: Record<string,Tooth> };
+export type Attachment = { id: string; patient: string; name: string; size: number; type: string };
+export type Stock = { id: string; name: string; unit: string; quantity: number; warehouse: string };
+export type Movement = { id: string; date: string; name: string; type: string; quantity: number; warehouse: string };
+export type ClinicData = {
+  doctors: Doctor[]; patients: Patient[]; services: Service[]; appointments: Appointment[];
+  records: TreatmentRecord[]; plans: Plan[]; invoices: Invoice[]; perio: Perio[];
+  files: Attachment[]; stock: Stock[]; movements: Movement[]; clinic: string;
+};
+export const collections = ['doctors','patients','services','appointments','records','plans','invoices','perio','stock','movements'] as const;
+export type CollectionName = typeof collections[number];
+export type Entity = ClinicData[CollectionName][number];
+export const emptyClinic: ClinicData = {doctors:[],patients:[],services:[],appointments:[],records:[],plans:[],invoices:[],perio:[],files:[],stock:[],movements:[],clinic:'Dental Clinic'};
+export const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+export const shiftDate = (s: string, n: number) => {const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dateKey(d)};
+export const dateLabel = (s: string, options: Intl.DateTimeFormatOptions = {day:'numeric',month:'long',year:'numeric'}) => s ? new Date(s+'T12:00:00').toLocaleDateString('uk-UA',options) : '—';
+export const money = (n: number) => new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2}).format(n || 0)+' ₴';

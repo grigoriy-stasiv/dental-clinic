@@ -1,0 +1,153 @@
+{
+  "doctors": [
+    {
+      "id": "d1",
+      "name": "Олена Коваль",
+      "specialty": "Стоматолог-терапевт"
+    },
+    {
+      "id": "d2",
+      "name": "Андрій Шевченко",
+      "specialty": "Ортопед"
+    },
+    {
+      "id": "d3",
+      "name": "Марія Бондар",
+      "specialty": "Пародонтолог"
+    }
+  ],
+  "patients": [
+    {
+      "id": "p1",
+      "name": "Анна Мельник",
+      "birth": "1993-05-14",
+      "phone": "+380 67 123 45 67",
+      "notes": ""
+    },
+    {
+      "id": "p2",
+      "name": "Максим Романюк",
+      "birth": "1987-09-23",
+      "phone": "+380 50 234 56 78",
+      "notes": ""
+    },
+    {
+      "id": "p3",
+      "name": "Ірина Кравець",
+      "birth": "1998-02-11",
+      "phone": "+380 63 345 67 89",
+      "notes": ""
+    },
+    {
+      "id": "p4",
+      "name": "Дмитро Лисенко",
+      "birth": "1990-11-07",
+      "phone": "+380 97 456 78 90",
+      "notes": ""
+    },
+    {
+      "id": "p5",
+      "name": "Софія Ткаченко",
+      "birth": "2001-07-19",
+      "phone": "+380 66 567 89 01",
+      "notes": ""
+    }
+  ],
+  "services": [
+    {
+      "id": "s1",
+      "name": "Первинна консультація",
+      "price": 600
+    },
+    {
+      "id": "s2",
+      "name": "Професійна гігієна",
+      "price": 1800
+    },
+    {
+      "id": "s3",
+      "name": "Лікування карієсу",
+      "price": 2400
+    },
+    {
+      "id": "s4",
+      "name": "Консультація ортопеда",
+      "price": 800
+    }
+  ],
+  "appointments": [
+    {
+      "id": "a1",
+      "patient": "p1",
+      "doctor": "d1",
+      "date": "TODAY",
+      "time": "09:00",
+      "duration": 45,
+      "service": "s1",
+      "status": "Підтверджено"
+    },
+    {
+      "id": "a2",
+      "patient": "p2",
+      "doctor": "d2",
+      "date": "TODAY",
+      "time": "10:00",
+      "duration": 60,
+      "service": "s4",
+      "status": "Підтверджено"
+    },
+    {
+      "id": "a3",
+      "patient": "p3",
+      "doctor": "d3",
+      "date": "TODAY",
+      "time": "11:30",
+      "duration": 45,
+      "service": "s2",
+      "status": "Очікує"
+    },
+    {
+      "id": "a4",
+      "patient": "p4",
+      "doctor": "d1",
+      "date": "TODAY",
+      "time": "13:00",
+      "duration": 60,
+      "service": "s3",
+      "status": "Підтверджено"
+    },
+    {
+      "id": "a5",
+      "patient": "p5",
+      "doctor": "d3",
+      "date": "TOMORROW",
+      "time": "10:00",
+      "duration": 45,
+      "service": "s1",
+      "status": "Підтверджено"
+    }
+  ],
+  "records": [],
+  "plans": [],
+  "perio": [],
+  "invoices": [],
+  "files": [],
+  "stock": [
+    {
+      "id": "st1",
+      "name": "Рукавички нітрилові",
+      "unit": "уп.",
+      "quantity": 24,
+      "warehouse": "Основний"
+    },
+    {
+      "id": "st2",
+      "name": "Композитний матеріал",
+      "unit": "шт.",
+      "quantity": 8,
+      "warehouse": "Основний"
+    }
+  ],
+  "movements": [],
+  "clinic": "Dental Clinic"
+}
