@@ -281,7 +281,13 @@ export function useClinicWorkspace() {
       }
       values.name = name;
     }
-    if (modal.kind === "record") values.patient = modal.patient;
+    if (modal.kind === "record") {
+      if (!modal.patient) {
+        setFormError("Не вдалося визначити пацієнта для запису лікування.");
+        return;
+      }
+      values.patient = modal.patient;
+    }
     if (modal.kind === "invoice") {
       if (modal.appointment && !("appointment" in values))
         values.appointment = modal.appointment;
@@ -403,15 +409,26 @@ export function useClinicWorkspace() {
           area("exam", "Анамнез і клінічний огляд", plan?.exam),
           area("description", "Етапи лікування", plan?.description, true),
         ];
-      case "record":
+      case "record": {
+        const linked = r?.appointment || m.appointment || "";
+        const visit = data.appointments.find(a => a.id === linked);
         return [
-          select("doctor", "Лікар", data.doctors, r?.doctor),
-          f("date", "Дата", "date", r?.date || todayValue),
-          f("title", "Назва / процедура", "text", r?.title),
+          f("appointment", "Прийом", "select", linked, {
+            required: false,
+            options: [
+              { value: "", label: "Без прийому" },
+              ...data.appointments.filter(a => a.patient === (m.patient || r?.patient) && a.status !== "Скасовано")
+                .map(a => ({ value: a.id, label: dateLabel(a.date) + " " + a.time + " · " + serviceName(a.service) })),
+            ],
+          }),
+          select("doctor", "Лікар", data.doctors, r?.doctor || visit?.doctor),
+          f("date", "Дата", "date", r?.date || visit?.date || todayValue),
+          f("title", "Назва / процедура", "text", r?.title || (visit ? serviceName(visit.service) : "")),
           num("amount", "Вартість, ₴", r?.amount),
           area("text", "Опис лікування", r?.text, true),
           area("rx", "Рецепт", r?.rx),
         ];
+      }
       case "invoice": {
         const invoice = data.invoices.find((i) => i.id === m.id);
         const linked = invoice?.appointment || m.appointment || "";
@@ -463,7 +480,7 @@ export function useClinicWorkspace() {
           num(
             "amount",
             "Сума, ₴",
-            invoice?.amount ??
+            invoice?.items?.[0]?.price ?? invoice?.amount ??
             data.plans.find((p) => p.id === m.plan)?.amount ??
             service?.price ??
             0,
@@ -729,6 +746,15 @@ export function useClinicWorkspace() {
     }
   }
 
+  function deleteRecord(id: string, patient: string) {
+    if (!confirm("Видалити цей запис лікування назавжди? Прийом і рахунок залишаться в системі.")) return;
+    const reconcile = () => setData(current => ({
+      ...current, records: current.records.filter(record => record.id !== id),
+    }));
+    void mutate("records/" + id, { method: "DELETE" },
+      () => open("patient", { patient, tab: "history" }), reconcile);
+  }
+
   async function deleteFile(id: string, patient: string) {
     if (busy) return;
     setBusy(true);
@@ -829,6 +855,6 @@ export function useClinicWorkspace() {
     print: "Попередній перегляд",
     "doctor-patients": "Пацієнти лікаря",
   };
-  return { data, today, view, day, setDay, month, setMonth, doctor, setDoctor, showCancelled, setShowCancelled, showArchivedPatients, setShowArchivedPatients, search, setSearch, modal, setModal, serviceSearch, setServiceSearch, formError, refreshError, previewError, setPreviewError, loading, setLoading, error, setError, message, busy, menu, setMenu, period, setPeriod, statsDate, setStatsDate, perioTooth, setPerioTooth, perioDraft, reload, retryRefresh, navigate, open, archivePatient, restorePatient, patientName, doctorName, serviceName, appointments, selectedPatient, selectedAppointment, paymentFor, isPaid, markAppointmentPaid, deleteAppointment, mutate, submitEntry, fieldsFor, dayList, textLink, changeMonth, deleteInvoice, editInvoice, importStock, exportStock, uploadFiles, deleteFile, startPerio, toothNumbers, setToothField, savePerio, modalTitles };
+  return { data, today, view, day, setDay, month, setMonth, doctor, setDoctor, showCancelled, setShowCancelled, showArchivedPatients, setShowArchivedPatients, search, setSearch, modal, setModal, serviceSearch, setServiceSearch, formError, refreshError, previewError, setPreviewError, loading, setLoading, error, setError, message, busy, menu, setMenu, period, setPeriod, statsDate, setStatsDate, perioTooth, setPerioTooth, perioDraft, reload, retryRefresh, navigate, open, archivePatient, restorePatient, patientName, doctorName, serviceName, appointments, selectedPatient, selectedAppointment, paymentFor, isPaid, markAppointmentPaid, deleteAppointment, mutate, submitEntry, fieldsFor, dayList, textLink, changeMonth, deleteInvoice, editInvoice, importStock, exportStock, uploadFiles, deleteFile, deleteRecord, startPerio, toothNumbers, setToothField, savePerio, modalTitles };
 }
 export type WorkspaceContext = ReturnType<typeof useClinicWorkspace>;

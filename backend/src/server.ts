@@ -14,6 +14,8 @@ import {
 } from "./auth.js";
 import { collections } from "./types.js";
 import { collectionName, failure, operationFailure } from "./api.js";
+import { invoiceTotal } from "./invoice-items.js";
+import type { InvoiceItem } from "./types.js";
 import { validationError, validDate, localDate } from "./validation.js";
 import { previewType } from "./file-preview.js";
 import type { CollectionName } from "./types.js";
@@ -43,10 +45,28 @@ async function referenceError(
     doctor: "Лікаря",
     service: "Послугу",
   };
+  if (name === "records" && data.appointment) {
+    const visit = await db.collection("appointments").findOne({ id: data.appointment });
+    if (!visit || visit.patient !== data.patient || visit.doctor !== data.doctor)
+      return "Прийом має належати цьому пацієнту та лікарю.";
+    if (visit.status === "Скасовано") return "Не можна додати лікування до скасованого прийому.";
+  }
   for (const [field, collection] of Object.entries(refs)) {
     if (!(await db.collection(collection).findOne({ id: data[field] })))
       return (labels[field] || field) + " не знайдено. Оновіть список.";
   }
+  return null;
+}
+
+async function prepareInvoiceItems(data: Record<string, unknown>) {
+  if (!Array.isArray(data.items)) return null;
+  const items = data.items as InvoiceItem[];
+  const db = await database();
+  const services = await db.collection("services").find({ id: { $in: items.map(i => i.service) } }).toArray();
+  const byId = new Map(services.map(s => [String(s.id), String(s.name)]));
+  if (items.some(i => !byId.has(i.service))) return "Одну з послуг не знайдено. Оновіть список.";
+  data.items = items.map(i => ({ service: i.service, price: i.price, name: byId.get(i.service)! }));
+  data.amount = invoiceTotal(items);
   return null;
 }
 
@@ -408,6 +428,10 @@ app.post("/api/:collection", async (req: Request, res: Response) => {
       const error = await appointmentError(data);
       if (error) return failure(res, error);
     }
+    if (collection === "invoices") {
+      const itemError = await prepareInvoiceItems(data);
+      if (itemError) return failure(res, itemError);
+    }
     const doc = { ...data, id: randomUUID() };
     if (collection === "invoices") {
       if (data.appointment) {
@@ -422,6 +446,8 @@ app.post("/api/:collection", async (req: Request, res: Response) => {
             .findOne({ appointment: data.appointment })
         )
           return failure(res, "Для запису вже є рахунок", 409);
+        if (data.items && data.service !== appointment.service)
+          return failure(res, "Основна послуга має відповідати запису.");
         Object.assign(doc, {
           patient: appointment.patient,
           doctor: appointment.doctor,
@@ -446,8 +472,18 @@ app.delete("/api/appointments/:id", async (req: Request, res: Response) => {
     await db
       .collection("invoices")
       .updateMany({ appointment: id }, { $unset: { appointment: "" } });
+    await db.collection("records").updateMany({ appointment: id }, { $unset: { appointment: "" } });
     await appointments.deleteOne({ id });
     return res.json({ ok: true });
+  } catch (error) {
+    return operationFailure(res, error);
+  }
+});
+app.delete("/api/records/:id", async (req: Request, res: Response) => {
+  try {
+    const db = await database();
+    const result = await db.collection("records").deleteOne({ id: req.params.id });
+    return result.deletedCount ? res.json({ ok: true }) : failure(res, "Запис лікування не знайдено", 404);
   } catch (error) {
     return operationFailure(res, error);
   }
@@ -534,12 +570,23 @@ app.patch("/api/:collection/:id", async (req: Request, res: Response) => {
     }
     const invalid = validationError(collection, merged);
     if (invalid) return failure(res, invalid);
+    if (collection === "invoices" && merged.items) {
+      if (changes.items) {
+        const itemError = await prepareInvoiceItems(merged);
+        if (itemError) return failure(res, itemError);
+        changes.items = merged.items;
+      }
+      merged.amount = invoiceTotal(merged.items as InvoiceItem[]);
+      changes.amount = merged.amount;
+    }
     const refError = await referenceError(collection, merged);
     if (refError) return failure(res, refError);
     if (collection === "appointments") {
       const identityChanged = ["patient", "doctor", "service"].some(
         (k) => merged[k] !== current[k],
       );
+      if (identityChanged && await db.collection("records").findOne({ appointment: id }))
+        return failure(res, "Спочатку відв’яжіть записи лікування від прийому.");
       if (
         identityChanged &&
         (await db.collection("invoices").findOne({ appointment: id }))

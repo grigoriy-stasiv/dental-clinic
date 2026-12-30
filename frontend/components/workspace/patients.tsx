@@ -1,3 +1,4 @@
+import { invoiceServicesLabel } from '@/lib/invoice-label';
 import { PaginatedList } from "./PaginatedList";
 import { previewType } from '@/lib/file-preview';
 import { dateLabel, money, type Patient } from '@/lib/types';
@@ -131,7 +132,7 @@ export function Patients({ ctx }: { ctx: WorkspaceContext }) {
 }
 
 export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
-  const { selectedPatient, modal, open, data, doctorName, restorePatient, archivePatient, startPerio, uploadFiles, deleteFile, editInvoice, deleteInvoice } = ctx;
+  const { selectedPatient, modal, open, data, doctorName, serviceName, deleteRecord, restorePatient, archivePatient, startPerio, uploadFiles, deleteFile, editInvoice, deleteInvoice } = ctx;
   if (!selectedPatient) return null;
   const p = selectedPatient,
     tab = modal?.tab || "history";
@@ -176,6 +177,28 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
             <p className="muted">{p.notes || "Не заповнено"}</p>
           </div>
           <div className="section-block">
+            {cardTitle(ctx, "Прийоми лікарів")}
+            <PaginatedList pageSize={5} alwaysShow controlsAtTop items={data.appointments.filter(a => a.patient === p.id).sort((a, b) =>
+              (b.date + b.time).localeCompare(a.date + a.time)
+            )} resetKey={p.id}>
+              {visits => visits.length ? <div className="stack">
+                {visits.map(a => <div className="record" key={a.id}>
+                  <div className="record-head">
+                    <b>{dateLabel(a.date)} · {a.time}</b>
+                    <Pill status={a.status}/>
+                  </div>
+                  <p>{doctorName(a.doctor)} · {serviceName(a.service)}</p>
+                  {a.room && <p className="muted">{a.room}</p>}
+                  {a.status !== "Скасовано" && <div className="actions">
+                    <Btn small icon="plus" onClick={() => open("record", { patient: p.id, appointment: a.id, doctor: a.doctor })}>
+                      Додати лікування
+                    </Btn>
+                  </div>}
+                </div>)}
+              </div> : <Empty>Прийомів ще немає.</Empty>}
+            </PaginatedList>
+          </div>
+          <div className="section-block">
             {cardTitle(ctx, "Історія лікування", undefined, <Btn
               small
               icon="plus"
@@ -184,23 +207,24 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
               Додати
             </Btn>)}
             <div className="stack">
-              <PaginatedList items={data.records.filter((r) => r.patient === p.id)} resetKey={p.id}>
+              <PaginatedList pageSize={5} alwaysShow controlsAtTop items={data.records.filter((r) => r.patient === p.id)} resetKey={p.id}>
               {(pageItems) => pageItems.map((r) => (
                   <div className="record" key={r.id}>
                     <div className="record-head">
                       <small>
                         {dateLabel(r.date)} · {doctorName(r.doctor)}
                       </small>
-                      <Btn
-                        small
-                        onClick={() =>
-                          open("record", { id: r.id, patient: p.id })
-                        }
-                      >
-                        Змінити
-                      </Btn>
+                      <div className="actions">
+                        <Btn small tone="edit" onClick={() => open("record", { id: r.id, patient: p.id })}>
+                          Змінити
+                        </Btn>
+                        <button type="button" className="btn small action-delete" onClick={() => deleteRecord(r.id, p.id)}>
+                          Видалити
+                        </button>
+                      </div>
                     </div>
                     <h3>{r.title}</h3>
+                    {r.appointment && <small className="muted">Пов’язано з прийомом</small>}
                     <p>{r.text}</p>
                     <p>Рецепт: {r.rx || "—"}</p>
                     <p>Вартість: {money(r.amount)}</p>
@@ -306,7 +330,7 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
             </label>
           </div>
           <div className="stack">
-            <PaginatedList items={data.files.filter((x) => x.patient === p.id)} resetKey={p.id}>
+            <PaginatedList pageSize={5} alwaysShow controlsAtTop items={data.files.filter((x) => x.patient === p.id)} resetKey={p.id}>
               {(pageItems) => pageItems.map((x) => (
                 <div className="record record-head" key={x.id}>
                   <div>
@@ -359,7 +383,7 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
               Новий рахунок
             </Btn>
           </div>
-          <PaginatedList items={data.invoices.filter((i) => i.patient === p.id)} resetKey={p.id}>
+          <PaginatedList pageSize={5} alwaysShow controlsAtTop items={data.invoices.filter((i) => i.patient === p.id)} resetKey={p.id}>
               {(pageItems) => pageItems.map((i) => (
               <div className="record" key={i.id}>
                 <div className="record-head">
@@ -368,7 +392,7 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
                   </b>
                   <Pill status={i.status} />
                 </div>
-                <p>{i.description}</p>
+                <p>{invoiceServicesLabel(i)}</p>
                 <div className="actions section-block">
                   <Btn small onClick={() => editInvoice(i, true)}>
                     Редагувати

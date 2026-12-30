@@ -1,3 +1,4 @@
+import { invoiceItemsError } from './invoice-items.js';
 import { clinicRooms, type CollectionName } from './types.js';
 
 const requiredText:Record<CollectionName,string[]>={
@@ -28,6 +29,7 @@ export function validationError(name:CollectionName,data:Record<string,unknown>,
   if(typeof value!=='number'||!Number.isFinite(value)||value<0)return 'Поле «'+(fieldNames[key]||key)+'» має містити невід’ємне число.';
  }
  if(data.date!==undefined&&!validDate(data.date))return 'Вкажіть коректну дату.';
+ if(name==='records'&&data.appointment!==undefined&&(typeof data.appointment!=='string'))return 'Некоректний прийом.';
  if(name==='patients'&&data.sex!==undefined&&(typeof data.sex!=='string'||!['','Жіноча','Чоловіча'].includes(data.sex)))return 'Оберіть коректне значення поля «Стать».';
  if(name==='patients'&&(!validDate(data.birth)||data.birth>today))return 'Вкажіть коректну дату народження, не пізніше сьогодні.';
  if(data.paidAt!==undefined&&data.paidAt!==''&&!validDate(data.paidAt))return 'Вкажіть коректну дату оплати.';
@@ -38,6 +40,7 @@ export function validationError(name:CollectionName,data:Record<string,unknown>,
   if(!Number.isInteger(duration)||duration<5||duration>480||h*60+m+duration>1440)return 'Тривалість має бути від 5 до 480 хвилин, із завершенням до кінця дня.';
   if(!['Підтверджено','Очікує','Завершено','Скасовано'].includes(String(data.status)))return 'Оберіть статус прийому.';
  }
+ if(name==='invoices'){const error=invoiceItemsError(data.items,data.service);if(error)return error;}
  if(name==='invoices'&&data.status!==undefined&&!['Очікує','Сплачено'].includes(String(data.status)))return 'Оберіть статус оплати.';
  if(name==='movements'&&!['Оприбуткування','Списання','Переміщення'].includes(String(data.type)))return 'Оберіть тип операції.';
  if(name==='perio'){

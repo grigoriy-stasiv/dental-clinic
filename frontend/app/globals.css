@@ -1305,3 +1305,13 @@ h1, h2 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; l
 .btn.action-delete { background: #b42318; border-color: #b42318; color: #fff; }
 .btn.action-paid { background: #d7f1df; border-color: #8bc99e; color: #21633a; }
 .btn.action-info { background: #d9efff; border-color: #a8d7f5; color: #18557c; }
+
+.invoice-items { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.invoice-items legend { padding: 0 5px; font-weight: 650; }
+.invoice-item-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(85px, 110px) auto; align-items: end; gap: 8px; margin-bottom: 12px; }
+.invoice-item-row label, .invoice-item-row input, .invoice-item-row select { min-width: 0; width: 100%; }
+.invoice-total { margin-top: 10px; font-weight: 750; color: var(--deep); }
+@media (max-width: 600px) {
+  .invoice-item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .invoice-item-row label:first-child { grid-column: 1 / -1; }
+}

@@ -6,11 +6,15 @@ export function PaginatedList<T>({
   items,
   resetKey = "",
   pageSize = 10,
+  alwaysShow = false,
+  controlsAtTop = false,
   children,
 }: {
   items: T[];
   resetKey?: string;
   pageSize?: number;
+  alwaysShow?: boolean;
+  controlsAtTop?: boolean;
   children: (pageItems: T[]) => ReactNode;
 }) {
   const [position, setPosition] = useState({ key: resetKey, page: 1 });
@@ -22,25 +26,23 @@ export function PaginatedList<T>({
   const start = (page - 1) * pageSize;
   const go = (next: number) => setPosition({ key: resetKey, page: Math.max(1, Math.min(next, pages)) });
 
+  const controls = (position: "top" | "bottom") => (
+    <nav className="pagination" aria-label={position === "top" ? "Сторінки списку зверху" : "Сторінки списку знизу"}>
+      <span className="pagination-summary">
+        {items.length ? `${start + 1}–${Math.min(start + pageSize, items.length)} із ${items.length}` : "0 записів"}
+      </span>
+      <div className="pagination-controls">
+        <button type="button" className="btn small" disabled={page === 1} onClick={() => go(page - 1)}>Назад</button>
+        <span aria-live="polite">Сторінка {page} із {pages}</span>
+        <button type="button" className="btn small" disabled={page === pages} onClick={() => go(page + 1)}>Далі</button>
+      </div>
+    </nav>
+  );
   return (
     <>
+      {controlsAtTop && (alwaysShow || pages > 1) && controls("top")}
       {children(items.slice(start, start + pageSize))}
-      {pages > 1 && (
-        <nav className="pagination" aria-label="Навігація сторінками">
-          <span className="pagination-summary">
-            {start + 1}–{Math.min(start + pageSize, items.length)} із {items.length}
-          </span>
-          <div className="pagination-controls">
-            <button type="button" className="btn small" disabled={page === 1} onClick={() => go(page - 1)}>
-              Назад
-            </button>
-            <span aria-live="polite">Сторінка {page} із {pages}</span>
-            <button type="button" className="btn small" disabled={page === pages} onClick={() => go(page + 1)}>
-              Далі
-            </button>
-          </div>
-        </nav>
-      )}
+      {((!controlsAtTop && alwaysShow) || pages > 1) && controls("bottom")}
     </>
   );
 }

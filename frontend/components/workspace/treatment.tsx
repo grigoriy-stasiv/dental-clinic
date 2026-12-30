@@ -8,7 +8,8 @@ export function planCards(ctx: WorkspaceContext, patient?: string) {
   const { data, patientName, doctorName, open } = ctx;
   const list = data.plans.filter((p) => !patient || p.patient === patient);
   return (
-    <PaginatedList items={list} resetKey={patient || "all"}>
+    <PaginatedList items={list} resetKey={patient || "all"}
+      pageSize={patient ? 5 : 10} alwaysShow={Boolean(patient)} controlsAtTop={Boolean(patient)}>
       {(pageItems) => list.length ? (
     <div className="stack">
       {pageItems.map((p) => (

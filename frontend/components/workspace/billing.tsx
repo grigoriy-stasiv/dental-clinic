@@ -1,3 +1,4 @@
+import { invoiceServicesLabel, invoiceServiceRows } from '@/lib/invoice-label';
 import { PaginatedList } from "./PaginatedList";
 import { dateLabel, money } from '@/lib/types';
 import type { WorkspaceContext } from './controller';
@@ -70,7 +71,7 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                       <div className="stat-note">{dateLabel(i.date)}</div>
                     </td>
                     <td>{patientName(i.patient)}</td>
-                    <td>{i.description}</td>
+                    <td>{invoiceServicesLabel(i)}</td>
                     <td>{money(i.amount)}</td>
                     <td>
                       <Pill status={i.status} />
@@ -123,7 +124,7 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                                 ["Пацієнт", patientName(i.patient)],
                                 ["Дата", dateLabel(i.date)],
                                 ["Лікар", doctorName(i.doctor)],
-                                ["Послуга", i.description],
+                                ...invoiceServiceRows(i),
                                 ["Сума", money(i.amount)],
                                 ["Статус", i.status],
                               ],

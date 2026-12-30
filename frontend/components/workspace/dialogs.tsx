@@ -102,12 +102,24 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
         onClose={() => setModal(null)}
         onSubmit={submitEntry}
         busy={busy}
+        invoice={modal.kind === "invoice" ? {
+          services: data.services,
+          items: data.invoices.find(i => i.id === modal.id)?.items,
+        } : undefined}
         booking={modal.kind === "appointment" ? {
           appointments: data.appointments,
           editingId: selectedAppointment?.id,
           existingTime: selectedAppointment?.time,
         } : undefined}
         onChange={(name, value, update) => {
+          if (modal.kind === "record" && name === "appointment" && value) {
+            const visit = data.appointments.find(a => a.id === value);
+            if (visit) update({
+              doctor: visit.doctor,
+              date: visit.date,
+              title: data.services.find(s => s.id === visit.service)?.name || "",
+            });
+          }
           if (modal.kind !== "invoice") return;
           if (name === "appointment" && value) {
             const a = data.appointments.find((x) => x.id === value),
@@ -132,6 +144,13 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
       />
       {modal.kind === "appointment" && selectedAppointment && (
         <div className="form-actions">
+          {selectedAppointment.status !== "Скасовано" && <Btn small onClick={() =>
+            ctx.open("record", {
+              patient: selectedAppointment.patient,
+              appointment: selectedAppointment.id,
+              doctor: selectedAppointment.doctor,
+            })
+          }>Додати лікування</Btn>}
           <button
             type="button"
             className="btn small danger"
