@@ -1,5 +1,6 @@
-import { dateLabel, money } from '@/lib/types';
+import { clinicRooms, dateLabel, money } from '@/lib/types';
 import Icon from '../Icon';
+import { useState } from 'react';
 import type { WorkspaceContext } from './controller';
 import { appointmentTable, cardTitle } from './tables';
 import { Avatar, Btn, Heading, Stat } from './ui';
@@ -103,7 +104,14 @@ export function Dashboard({ ctx }: { ctx: WorkspaceContext }) {
 
 export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
   const { month, open, changeMonth, setDay, today, setMonth, doctor, setDoctor, data, appointments, day, patientName, isPaid, textLink, showCancelled, setShowCancelled } = ctx;
+  const [roomFilter, setRoomFilter] = useState("");
   if (!month) return null;
+  const rooms = [...clinicRooms, "Без кабінету"] as const;
+  const roomOf = (room?: string) => room || "Без кабінету";
+  const dayAppointments = appointments(day, doctor, showCancelled);
+  const visibleRooms = roomFilter ? rooms.filter(room => room === roomFilter) : rooms.filter(room =>
+    room !== "Без кабінету" || dayAppointments.some(a => !a.room)
+  );
   const first = new Date(month + "-01T12:00:00"),
     offset = (first.getDay() + 6) % 7,
     days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -111,7 +119,7 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
     <>
       <Heading
         title="Календар прийомів"
-        subtitle="Розклад за лікарями та днями."
+        subtitle="Розклад за кабінетами, лікарями та днями."
       >
         <Btn primary icon="plus" onClick={() => open("appointment")}>
           Новий запис
@@ -149,6 +157,10 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
               </option>
             ))}
           </select>
+          <select value={roomFilter} onChange={e => setRoomFilter(e.target.value)} aria-label="Кабінет">
+            <option value="">Усі кабінети</option>
+            {rooms.map(room => <option key={room} value={room}>{room}</option>)}
+          </select>
         </div>
         <div className="calendar">
           {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"].map((d) => (
@@ -161,7 +173,7 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
           ))}
           {Array.from({ length: days }, (_, i) => {
             const d = month + "-" + String(i + 1).padStart(2, "0"),
-              list = appointments(d, doctor);
+              list = appointments(d, doctor).filter(a => !roomFilter || roomOf(a.room) === roomFilter);
             return (
               <button
                 key={d}
@@ -169,13 +181,16 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
                 onClick={() => setDay(d)}
               >
                 <b>{i + 1}</b>
-                {list.slice(0, 2).map((a) => (
+                {!roomFilter ? rooms.map(room => {
+                  const count = list.filter(a => roomOf(a.room) === room).length;
+                  return count ? <span key={room} className="cal-event room-count">{room} · {count}</span> : null;
+                }) : list.slice(0, 2).map((a) => (
                   <span key={a.id} className="cal-event">
                     {a.time} · {patientName(a.patient)}{a.room && " · " + a.room}
                     {isPaid(a.id) && <b> · Сплачено</b>}
                   </span>
                 ))}
-                {list.length > 2 && <small>+{list.length - 2}</small>}
+                {roomFilter && list.length > 2 && <small>+{list.length - 2}</small>}
               </button>
             );
           })}
@@ -191,8 +206,25 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
           />{" "}
           Показати скасовані
         </label>
-        {appointmentTable(ctx, appointments(day, doctor, showCancelled))}
       </section>
+      <div className="room-schedules">
+        {visibleRooms.map(room => {
+          const list = dayAppointments.filter(a => roomOf(a.room) === room);
+          const selectedRoom = clinicRooms.find(r => r === room);
+          return (
+            <section className="card room-schedule" key={room}>
+              <div className="room-schedule-heading">
+                <div>
+                  <h2 className="room-title">{room}</h2>
+                  <p className="room-subtitle">Записів: {list.length}</p>
+                </div>
+                {selectedRoom && textLink("Додати", () => open("appointment", { room: selectedRoom }))}
+              </div>
+              {appointmentTable(ctx, list)}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }

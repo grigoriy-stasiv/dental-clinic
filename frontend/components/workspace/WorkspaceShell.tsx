@@ -194,7 +194,7 @@ export default function WorkspaceShell({
             aria-modal="true"
             aria-labelledby="dialog-title"
             className={
-              "modal " +
+              "modal " + (modal.kind === "invoice" ? "invoice-modal " : "") +
               ([
                 "patient",
                 "perio",

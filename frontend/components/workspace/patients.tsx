@@ -331,7 +331,7 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
                     <Btn
                       small
                       onClick={() => {
-                        if (confirm("Видалити файл із картки?"))
+                        if (confirm("Назавжди видалити файл із бази даних? Відновити його через застосунок буде неможливо."))
                           void deleteFile(x.id, p.id);
                       }}
                     >

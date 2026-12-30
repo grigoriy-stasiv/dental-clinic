@@ -49,6 +49,7 @@ export function Services({ ctx }: { ctx: WorkspaceContext }) {
                     <td>
                       <Btn
                         small
+                        tone="edit"
                         onClick={() => open("service", { id: s.id })}
                       >
                         Змінити

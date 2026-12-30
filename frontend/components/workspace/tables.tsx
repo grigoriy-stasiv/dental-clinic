@@ -81,7 +81,7 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
                     >
                       Видалити
                     </button>
-                    {a.status !== "Скасовано" && !isPaid(a.id) && (
+                    {a.status !== "Скасовано" && paymentFor(a.id) && !isPaid(a.id) && (
                       <Btn
                         small
                         primary

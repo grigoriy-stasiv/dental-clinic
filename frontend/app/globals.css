@@ -1260,3 +1260,48 @@ h1, h2 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; l
 }
 
 .btn.create-invoice-button { background: #d9efff; border-color: #a8d7f5; color: #18557c; }
+
+.btn.time-slot.booked:disabled { background: #d7f1df; border-color: #8bc99e; color: #21633a; opacity: 1; cursor: not-allowed; }
+.btn.time-slot:disabled:not(.booked) { cursor: not-allowed; }
+
+.room-schedules { display: grid; gap: 16px; margin-top: 16px; }
+.room-schedule { min-width: 0; }
+.room-count { font-weight: 650; }
+
+.room-schedule-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.room-schedule .room-title {
+  display: inline-block;
+  padding: 7px 16px;
+  border: 2px solid #287b69;
+  border-radius: 10px;
+  background: #e5f3ec;
+  color: #174b3d;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.room-subtitle { margin-top: 5px; color: var(--muted); font-size: 13px; }
+
+/* Keep long invoice options within the dialog width. */
+.modal.invoice-modal { min-width: 0; max-width: 100%; overflow-x: hidden; }
+.invoice-modal .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.invoice-modal .form-grid > label { min-width: 0; }
+.invoice-modal .form-grid input,
+.invoice-modal .form-grid select,
+.invoice-modal .form-grid textarea { width: 100%; min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  .invoice-modal .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.btn.action-edit { background: #ad5000; border-color: #ad5000; color: #fff; }
+.btn.action-delete { background: #b42318; border-color: #b42318; color: #fff; }
+.btn.action-paid { background: #d7f1df; border-color: #8bc99e; color: #21633a; }
+.btn.action-info { background: #d9efff; border-color: #a8d7f5; color: #18557c; }

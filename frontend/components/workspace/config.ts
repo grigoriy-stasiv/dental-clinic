@@ -1,3 +1,4 @@
+import type { ClinicRoom } from '@/lib/types';
 import type { IconName } from '@/lib/icons';
 
 export const nav: [string, IconName, string][] = [
@@ -17,6 +18,7 @@ export type ModalState = {
   kind: string;
   id?: string;
   patient?: string;
+  room?: ClinicRoom;
   doctor?: string;
   plan?: string;
   appointment?: string;

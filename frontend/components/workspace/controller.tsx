@@ -1,3 +1,4 @@
+import { withoutAppointment } from '@/lib/appointment-state';
 import { perioError, type Field } from '@/lib/form-validation';
 import { type StatsPeriod } from '@/lib/statistics';
 import { clinicRooms, dateKey, dateLabel, emptyClinic, type Appointment, type ClinicData, type CollectionName, type Invoice, type Patient } from '@/lib/types';
@@ -170,6 +171,10 @@ export function useClinicWorkspace() {
   const isPaid = (id: string) => paymentFor(id)?.status === "Сплачено";
 
   function markAppointmentPaid(id: string) {
+    if (!paymentFor(id)) {
+      notify("Спочатку створіть рахунок для цього запису.");
+      return;
+    }
     void mutate(
       "appointments/" + id + "/payment",
       json("POST", { date: today }),
@@ -192,16 +197,18 @@ export function useClinicWorkspace() {
       )
     )
       return;
-    void mutate("appointments/" + a.id, { method: "DELETE" });
+    const reconcile = () => setData(current => withoutAppointment(current, a.id));
+    void mutate("appointments/" + a.id, { method: "DELETE" }, reconcile, reconcile);
   }
 
-  async function mutate(path: string, init: RequestInit, after?: () => void) {
+  async function mutate(path: string, init: RequestInit, after?: () => void, onWritten?: () => void) {
     if (busy) return;
     setBusy(true);
     setError("");
     setFormError("");
     try {
       await api(path, init);
+      onWritten?.();
       const refreshed = await refreshAfterWrite();
       setModal(null);
       after?.();
@@ -349,7 +356,7 @@ export function useClinicWorkspace() {
           ),
           select("doctor", "Лікар", data.doctors, a?.doctor || doctor),
           select("service", "Послуга", data.services, a?.service),
-          f("room", "Кабінет", "select", a?.room || "", {
+          f("room", "Кабінет", "select", a?.room || m.room || "", {
             options: [
               { value: "", label: "Оберіть кабінет" },
               ...clinicRooms.map((room) => ({ value: room, label: room })),
@@ -728,7 +735,12 @@ export function useClinicWorkspace() {
     setFormError("");
     try {
       await api("files/" + id, { method: "DELETE" });
+      const removeFromList = () => setData(current => ({
+        ...current, files: current.files.filter(file => file.id !== id),
+      }));
+      removeFromList();
       const ok = await refreshAfterWrite();
+      removeFromList();
       open("patient", { patient, tab: "files" });
       notify(ok ? "Файл видалено" : "Файл видалено. Список не оновився.");
     } catch (e) {

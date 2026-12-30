@@ -1,6 +1,6 @@
 import { validateFields, type Field } from '@/lib/form-validation';
 import { dateKey, type Appointment } from '@/lib/types';
-import { availableTimes } from '@/lib/availability';
+import { bookingTimeSlots } from '@/lib/availability';
 import { useState, type FormEvent } from 'react';
 import { Btn } from './ui';
 
@@ -63,10 +63,11 @@ export function EntryForm({
     Object.fromEntries(fields.map((x) => [x.name, String(x.value ?? "")])),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const slots = booking ? availableTimes(booking.appointments, {
+  const timeSlots = booking ? bookingTimeSlots(booking.appointments, {
     date: values.date || "", doctor: values.doctor || "", room: values.room || "",
     duration: Number(values.duration), editingId: booking.editingId, existingTime: booking.existingTime,
   }, booking.editingId ? undefined : new Date()) : [];
+  const slots = timeSlots.filter(slot => slot.status === "available").map(slot => slot.time);
   const activeFields = fields.map(field => booking && values.status !== "Скасовано" && field.name === "time"
     ? { ...field, type: "select", options: slots.map(t => ({ value: t, label: t })) }
     : field);
@@ -108,15 +109,20 @@ export function EntryForm({
         {fields.map((x) => {
           if (booking && values.status !== "Скасовано" && x.name === "time") return (
             <fieldset className="full time-slots" key={x.name}>
-              <legend>Вільний час</legend>
-              <p className="stat-note">Години роботи 09:00–18:00, крок 15 хв.</p>
+              <legend>Години прийому</legend>
+              <p className="stat-note">09:00–20:00, крок 15 хв. Зелені — зайняті, сірі — недоступні. Оберіть вільний час.</p>
               {!values.date || !values.doctor || !values.room || !values.duration
                 ? <p className="stat-note">Оберіть дату, лікаря, кабінет і тривалість.</p>
-                : slots.length ? <div className="time-slot-grid">
-                  {slots.map(t => <button key={t} type="button"
-                    className={"btn small " + (values.time === t ? "primary" : "")}
-                    aria-pressed={values.time === t} onClick={() => change("time", t)}>{t}</button>)}
-                </div> : <p className="notice">Вільних годин на цю дату немає.</p>}
+                : <>
+                  <div className="time-slot-grid">
+                    {timeSlots.map(({ time, status }) => <button key={time} type="button"
+                      className={"btn small time-slot " + (status === "booked" ? "booked" : status === "available" && values.time === time ? "primary" : "")}
+                      disabled={status !== "available"}
+                      aria-label={time + (status === "booked" ? " — зайнято" : status === "available" ? " — вільно" : " — недоступно")}
+                      aria-pressed={values.time === time && status === "available"} onClick={() => change("time", time)}>{time}</button>)}
+                  </div>
+                  {!slots.length && <p className="notice">Вільних годин на цю дату немає.</p>}
+                </>}
               {errors.time && <small className="field-error">{errors.time}</small>}
             </fieldset>
           );

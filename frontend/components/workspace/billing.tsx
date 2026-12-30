@@ -77,12 +77,12 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                     </td>
                     <td>
                       <div className="actions">
-                        <Btn small onClick={() => editInvoice(i)}>
+                        <Btn small tone="edit" onClick={() => editInvoice(i)}>
                           Редагувати
                         </Btn>
                         <button
                           type="button"
-                          className="btn small danger"
+                          className="btn small action-delete"
                           onClick={() => deleteInvoice(i)}
                         >
                           Видалити
@@ -90,6 +90,7 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                         {!i.appointment && (
                           <Btn
                             small
+                            tone="info"
                             onClick={() => open("link-invoice", { id: i.id })}
                           >
                             Прив’язати запис
@@ -98,6 +99,7 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                         {i.status !== "Сплачено" && (
                           <Btn
                             small
+                            tone="paid"
                             onClick={() =>
                               void mutate(
                                 "invoices/" + i.id,
@@ -164,7 +166,7 @@ export function Billing({ ctx }: { ctx: WorkspaceContext }) {
                   <td>{s.name}</td>
                   <td>{money(s.price)}</td>
                   <td>
-                    <Btn small onClick={() => open("service", { id: s.id })}>
+                    <Btn small tone="edit" onClick={() => open("service", { id: s.id })}>
                       Змінити
                     </Btn>
                   </td>

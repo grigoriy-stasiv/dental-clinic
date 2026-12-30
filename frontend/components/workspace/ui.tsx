@@ -21,16 +21,18 @@ export const Btn = ({
   icon,
   small = false,
   primary = false,
+  tone,
 }: {
   children: ReactNode;
   onClick: () => void;
   icon?: IconName;
   small?: boolean;
   primary?: boolean;
+  tone?: "edit" | "delete" | "paid" | "info";
 }) => (
   <button
     type="button"
-    className={"btn " + (small ? "small " : "") + (primary ? "primary" : "")}
+    className={"btn " + (small ? "small " : "") + (primary ? "primary " : "") + (tone ? "action-" + tone : "")}
     onClick={onClick}
   >
     {icon && <Icon name={icon} />} {children}

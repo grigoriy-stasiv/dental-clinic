@@ -193,6 +193,7 @@ app.get("/api/auth/me", authMiddleware, (req: Request, res: Response) => {
 });
 
 app.get("/api/clinic", async (_req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store");
   try {
     const db = await database();
     const entries = await Promise.all(
@@ -386,25 +387,7 @@ app.post(
           paidAt: existing.paidAt || paidAt,
         });
       }
-      const service = await db
-        .collection("services")
-        .findOne({ id: appointment.service });
-      if (!service) return failure(res, "Послугу не знайдено", 404);
-      const invoice = {
-        id: randomUUID(),
-        number: await invoiceNumber(),
-        appointment: appointment.id,
-        patient: appointment.patient,
-        doctor: appointment.doctor,
-        service: service.id,
-        date: paidAt,
-        paidAt,
-        amount: service.price,
-        description: service.name,
-        status: "Сплачено",
-      };
-      await invoices.insertOne(invoice);
-      return res.status(201).json(invoice);
+      return failure(res, "Спочатку створіть рахунок для цього запису.", 409);
     } catch (error) {
       return operationFailure(res, error);
     }
