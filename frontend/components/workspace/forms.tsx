@@ -1,5 +1,6 @@
 import { validateFields, type Field } from '@/lib/form-validation';
-import { dateKey } from '@/lib/types';
+import { dateKey, type Appointment } from '@/lib/types';
+import { availableTimes } from '@/lib/availability';
 import { useState, type FormEvent } from 'react';
 import { Btn } from './ui';
 
@@ -45,6 +46,7 @@ export function EntryForm({
   onClose,
   busy,
   onChange,
+  booking,
 }: {
   fields: Field[];
   onChange?: (
@@ -55,15 +57,23 @@ export function EntryForm({
   onSubmit: (data: Record<string, unknown>) => Promise<void>;
   onClose: () => void;
   busy: boolean;
+  booking?: { appointments: Appointment[]; editingId?: string; existingTime?: string };
 }) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((x) => [x.name, String(x.value ?? "")])),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const slots = booking ? availableTimes(booking.appointments, {
+    date: values.date || "", doctor: values.doctor || "", room: values.room || "",
+    duration: Number(values.duration), editingId: booking.editingId, existingTime: booking.existingTime,
+  }, booking.editingId ? undefined : new Date()) : [];
+  const activeFields = fields.map(field => booking && values.status !== "Скасовано" && field.name === "time"
+    ? { ...field, type: "select", options: slots.map(t => ({ value: t, label: t })) }
+    : field);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const next = validateFields(fields, values, dateKey(new Date()));
+    const next = validateFields(activeFields, values, dateKey(new Date()));
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -84,7 +94,10 @@ export function EntryForm({
       delete next[name];
       return next;
     });
-    setValues((prev) => ({ ...prev, [name]: value }));
+    setValues((prev) => ({
+      ...prev, [name]: value,
+      ...(booking && ["date", "doctor", "room", "duration"].includes(name) ? { time: "" } : {}),
+    }));
     onChange?.(name, value, (patch) =>
       setValues((prev) => ({ ...prev, ...patch })),
     );
@@ -93,6 +106,20 @@ export function EntryForm({
     <form noValidate onSubmit={submit}>
       <div className="form-grid">
         {fields.map((x) => {
+          if (booking && values.status !== "Скасовано" && x.name === "time") return (
+            <fieldset className="full time-slots" key={x.name}>
+              <legend>Вільний час</legend>
+              <p className="stat-note">Години роботи 09:00–18:00, крок 15 хв.</p>
+              {!values.date || !values.doctor || !values.room || !values.duration
+                ? <p className="stat-note">Оберіть дату, лікаря, кабінет і тривалість.</p>
+                : slots.length ? <div className="time-slot-grid">
+                  {slots.map(t => <button key={t} type="button"
+                    className={"btn small " + (values.time === t ? "primary" : "")}
+                    aria-pressed={values.time === t} onClick={() => change("time", t)}>{t}</button>)}
+                </div> : <p className="notice">Вільних годин на цю дату немає.</p>}
+              {errors.time && <small className="field-error">{errors.time}</small>}
+            </fieldset>
+          );
           const props = {
             name: x.name,
             required: x.required,

@@ -69,19 +69,21 @@ async function appointmentError(data: Record<string, unknown>, id?: string) {
   const others = await db
     .collection("appointments")
     .find({
-      doctor: data.doctor,
+      $or: [
+        { doctor: data.doctor },
+        ...(data.room ? [{ room: data.room }] : []),
+      ],
       date: data.date,
       status: { $ne: "Скасовано" },
       ...(id ? { id: { $ne: id } } : {}),
     })
     .toArray();
-  return others.some(
-    (a) =>
-      start < minutes(String(a.time)) + Number(a.duration) &&
-      end > minutes(String(a.time)),
-  )
-    ? "У лікаря вже є запис на цей час"
-    : "";
+  const overlapping = others.filter(
+    (a) => start < minutes(String(a.time)) + Number(a.duration) && end > minutes(String(a.time)),
+  );
+  if (overlapping.some((a) => a.doctor === data.doctor)) return "У лікаря вже є запис на цей час";
+  if (data.room && overlapping.some((a) => a.room === data.room)) return "Кабінет уже зайнятий на цей час";
+  return "";
 }
 
 app.post(

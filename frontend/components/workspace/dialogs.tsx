@@ -102,6 +102,11 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
         onClose={() => setModal(null)}
         onSubmit={submitEntry}
         busy={busy}
+        booking={modal.kind === "appointment" ? {
+          appointments: data.appointments,
+          editingId: selectedAppointment?.id,
+          existingTime: selectedAppointment?.time,
+        } : undefined}
         onChange={(name, value, update) => {
           if (modal.kind !== "invoice") return;
           if (name === "appointment" && value) {

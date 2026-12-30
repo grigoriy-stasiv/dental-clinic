@@ -163,6 +163,10 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
               <b>{dateLabel(p.birth)}</b>
             </div>
             <div className="detail">
+              <small>Стать</small>
+              <b>{p.sex || "Не вказано"}</b>
+            </div>
+            <div className="detail">
               <small>Телефон</small>
               <b>{p.phone}</b>
             </div>

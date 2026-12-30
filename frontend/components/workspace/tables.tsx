@@ -1,3 +1,4 @@
+import Icon from '../Icon';
 import { PaginatedList } from "./PaginatedList";
 import { type Appointment } from '@/lib/types';
 import { type ReactNode } from 'react';
@@ -10,7 +11,7 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
   return (
     <PaginatedList items={list} resetKey={String(ctx.day) + ":" + ctx.doctor} pageSize={compact ? Math.max(1, list.length) : 10}>
       {(pageItems) => list.length ? (
-    <div className="table-wrap">
+    <div className={compact ? "table-wrap" : "table-wrap appointment-table"}>
       <table>
         <thead>
           <tr>
@@ -32,7 +33,7 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
                 >
                   {a.time}
                 </button>
-                <div className="stat-note">{a.duration} хв</div>
+                <div className="stat-note">{a.duration} хв{a.room && " · " + a.room}</div>
               </td>
               <td>
                 <div className="person">
@@ -66,15 +67,16 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
               {!compact && (
                 <td>
                   <div className="actions">
-                    <Btn
-                      small
+                    <button
+                      type="button"
+                      className="btn small appointment-edit-button"
                       onClick={() => open("appointment", { id: a.id })}
                     >
                       Редагувати
-                    </Btn>
+                    </button>
                     <button
                       type="button"
-                      className="btn small danger"
+                      className="btn small appointment-delete-button"
                       onClick={() => deleteAppointment(a)}
                     >
                       Видалити
@@ -89,9 +91,9 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
                       </Btn>
                     )}
                     {a.status !== "Скасовано" && !paymentFor(a.id) && (
-                      <Btn
-                        small
-                        icon="wallet"
+                      <button
+                        type="button"
+                        className="btn small create-invoice-button"
                         onClick={() =>
                           open("invoice", {
                             appointment: a.id,
@@ -100,8 +102,8 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
                           })
                         }
                       >
-                        Створити рахунок
-                      </Btn>
+                        <Icon name="wallet" /> Створити рахунок
+                      </button>
                     )}
                   </div>
                 </td>

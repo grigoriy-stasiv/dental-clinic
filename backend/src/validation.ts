@@ -1,4 +1,4 @@
-import type { CollectionName } from './types.js';
+import { clinicRooms, type CollectionName } from './types.js';
 
 const requiredText:Record<CollectionName,string[]>={
  doctors:['name','specialty'],patients:['name','birth','phone'],services:['name'],
@@ -28,9 +28,11 @@ export function validationError(name:CollectionName,data:Record<string,unknown>,
   if(typeof value!=='number'||!Number.isFinite(value)||value<0)return 'Поле «'+(fieldNames[key]||key)+'» має містити невід’ємне число.';
  }
  if(data.date!==undefined&&!validDate(data.date))return 'Вкажіть коректну дату.';
+ if(name==='patients'&&data.sex!==undefined&&(typeof data.sex!=='string'||!['','Жіноча','Чоловіча'].includes(data.sex)))return 'Оберіть коректне значення поля «Стать».';
  if(name==='patients'&&(!validDate(data.birth)||data.birth>today))return 'Вкажіть коректну дату народження, не пізніше сьогодні.';
  if(data.paidAt!==undefined&&data.paidAt!==''&&!validDate(data.paidAt))return 'Вкажіть коректну дату оплати.';
  if(name==='appointments'){
+  if(data.room!==undefined&&data.room!==''&&!clinicRooms.some(room=>room===data.room))return 'Оберіть коректний кабінет.';
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(data.time)))return 'Вкажіть час у форматі ГГ:ХХ.';
   const duration=Number(data.duration),[h,m]=String(data.time).split(':').map(Number);
   if(!Number.isInteger(duration)||duration<5||duration>480||h*60+m+duration>1440)return 'Тривалість має бути від 5 до 480 хвилин, із завершенням до кінця дня.';

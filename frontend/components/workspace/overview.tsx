@@ -171,7 +171,7 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
                 <b>{i + 1}</b>
                 {list.slice(0, 2).map((a) => (
                   <span key={a.id} className="cal-event">
-                    {a.time} · {patientName(a.patient)}
+                    {a.time} · {patientName(a.patient)}{a.room && " · " + a.room}
                     {isPaid(a.id) && <b> · Сплачено</b>}
                   </span>
                 ))}

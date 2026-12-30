@@ -1235,8 +1235,8 @@ textarea {
 /* Patient table actions */
 .patient-actions-cell { width: 1%; }
 .patient-actions { justify-content: flex-end; flex-wrap: nowrap; }
-.btn.patient-edit-button { background: #ad5000; border-color: #ad5000; color: #fff; }
-.btn.patient-delete-button { background: #b42318; border-color: #b42318; color: #fff; }
+.btn.patient-edit-button, .btn.appointment-edit-button { background: #ad5000; border-color: #ad5000; color: #fff; }
+.btn.patient-delete-button, .btn.appointment-delete-button { background: #b42318; border-color: #b42318; color: #fff; }
 
 .patient-phone { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
@@ -1245,3 +1245,18 @@ h1, h2 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; l
 
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .pagination-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.time-slots { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+.time-slots legend { padding: 0 5px; font-weight: 650; }
+.time-slot-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+/* Calendar appointment rows */
+.appointment-table tbody tr:not(:last-child) > td {
+  border-bottom: 1px solid #c7d6ce;
+}
+.appointment-table tbody td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.btn.create-invoice-button { background: #d9efff; border-color: #a8d7f5; color: #18557c; }

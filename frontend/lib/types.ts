@@ -1,7 +1,9 @@
 export type Doctor = { id: string; name: string; specialty: string };
-export type Patient = { id: string; name: string; birth: string; phone: string; notes?: string; archivedAt?: string; form043?: Record<string,string> };
+export type Patient = { id: string; name: string; birth: string; phone: string; sex?: "Жіноча" | "Чоловіча" | ""; notes?: string; archivedAt?: string; form043?: Record<string,string> };
 export type Service = { id: string; name: string; price: number };
-export type Appointment = { id: string; patient: string; doctor: string; date: string; time: string; duration: number; service: string; status: string };
+export const clinicRooms = ["Кабінет 1", "Кабінет 2", "Кабінет 3", "Кабінет 4"] as const;
+export type ClinicRoom = typeof clinicRooms[number];
+export type Appointment = { room?: ClinicRoom; id: string; patient: string; doctor: string; date: string; time: string; duration: number; service: string; status: string };
 export type TreatmentRecord = { id: string; patient: string; doctor: string; date: string; title: string; text: string; rx: string; amount: number };
 export type Plan = { id: string; patient: string; doctor: string; date: string; amount: number; exam: string; description: string };
 export type Invoice = { id: string; number: string; patient: string; doctor: string; service: string; date: string; amount: number; description: string; status: string; appointment?: string; paidAt?: string };

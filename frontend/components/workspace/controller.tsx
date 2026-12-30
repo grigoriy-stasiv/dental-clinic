@@ -1,6 +1,6 @@
 import { perioError, type Field } from '@/lib/form-validation';
 import { type StatsPeriod } from '@/lib/statistics';
-import { dateKey, dateLabel, emptyClinic, type Appointment, type ClinicData, type CollectionName, type Invoice, type Patient } from '@/lib/types';
+import { clinicRooms, dateKey, dateLabel, emptyClinic, type Appointment, type ClinicData, type CollectionName, type Invoice, type Patient } from '@/lib/types';
 import { useCallback, useEffect, useState } from 'react';
 import Icon from '../Icon';
 import { ModalState, nav } from './config';
@@ -328,6 +328,14 @@ export function useClinicWorkspace() {
         return [
           f("name", "ПІБ", "text", p?.name),
           f("birth", "Дата народження", "date", p?.birth),
+          f("sex", "Стать", "select", p?.sex || "", {
+            required: false,
+            options: [
+              { value: "", label: "Не вказано" },
+              { value: "Жіноча", label: "Жіноча" },
+              { value: "Чоловіча", label: "Чоловіча" },
+            ],
+          }),
           f("phone", "Телефон", "tel", p?.phone),
           area("notes", "Примітки / анамнез", p?.notes),
         ];
@@ -341,17 +349,23 @@ export function useClinicWorkspace() {
           ),
           select("doctor", "Лікар", data.doctors, a?.doctor || doctor),
           select("service", "Послуга", data.services, a?.service),
+          f("room", "Кабінет", "select", a?.room || "", {
+            options: [
+              { value: "", label: "Оберіть кабінет" },
+              ...clinicRooms.map((room) => ({ value: room, label: room })),
+            ],
+          }),
           f(
             "date",
             "Дата",
             "date",
             a?.date || (view === "calendar" ? day : todayValue),
           ),
-          f("time", "Час", "time", a?.time || "09:00"),
           {
             ...num("duration", "Тривалість, хв", a?.duration || 45, 5, 480),
             step: "1",
           },
+          f("time", "Час", "time", a?.time || ""),
           f("status", "Статус", "select", a?.status || "Підтверджено", {
             options: ["Підтверджено", "Очікує", "Завершено", "Скасовано"].map(
               (x) => ({ value: x, label: x }),
@@ -536,7 +550,8 @@ export function useClinicWorkspace() {
           ),
           f("name", "ПІБ", "text", selectedPatient?.name),
           f("birth", formLabels.birth, "date", selectedPatient?.birth),
-          ...["sex", "address", "work", "family"].map((k) =>
+          f("sex", formLabels.sex, "text", form.sex || selectedPatient?.sex || "", { required: false }),
+          ...["address", "work", "family"].map((k) =>
             f(k, formLabels[k], "text", form[k] || "", { required: false }),
           ),
           f("date", formLabels.date, "date", form.date || todayValue),
