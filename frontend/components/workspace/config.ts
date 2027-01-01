@@ -20,6 +20,8 @@ export type ModalState = {
   patient?: string;
   room?: ClinicRoom;
   doctor?: string;
+  date?: string;
+  time?: string;
   plan?: string;
   appointment?: string;
   tab?: string;

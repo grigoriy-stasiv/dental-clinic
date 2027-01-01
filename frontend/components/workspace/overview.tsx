@@ -1,5 +1,6 @@
-import { clinicRooms, dateLabel, money } from '@/lib/types';
+import { clinicRooms, dateLabel, money, shiftDate } from '@/lib/types';
 import Icon from '../Icon';
+import { CalendarTimeline } from "./CalendarTimeline";
 import { useState } from 'react';
 import type { WorkspaceContext } from './controller';
 import { appointmentTable, cardTitle } from './tables';
@@ -105,13 +106,23 @@ export function Dashboard({ ctx }: { ctx: WorkspaceContext }) {
 export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
   const { month, open, changeMonth, setDay, today, setMonth, doctor, setDoctor, data, appointments, day, patientName, isPaid, textLink, showCancelled, setShowCancelled } = ctx;
   const [roomFilter, setRoomFilter] = useState("");
-  if (!month) return null;
+  const [calendarView, setCalendarView] = useState<"day" | "week" | "month">("week");
+  if (!month || !day) return null;
   const rooms = [...clinicRooms, "Без кабінету"] as const;
   const roomOf = (room?: string) => room || "Без кабінету";
   const dayAppointments = appointments(day, doctor, showCancelled);
   const visibleRooms = roomFilter ? rooms.filter(room => room === roomFilter) : rooms.filter(room =>
     room !== "Без кабінету" || dayAppointments.some(a => !a.room)
   );
+  const weekday = (new Date(day + "T12:00:00").getDay() + 6) % 7;
+  const weekStart = shiftDate(day, -weekday);
+  const timelineDates = calendarView === "day" ? [day] : Array.from({ length: 7 }, (_, i) => shiftDate(weekStart, i));
+  const moveCalendar = (direction: number) => {
+    if (calendarView === "month") { changeMonth(direction); return; }
+    const next = shiftDate(day, direction * (calendarView === "week" ? 7 : 1));
+    setDay(next);
+    setMonth(next.slice(0, 7));
+  };
   const first = new Date(month + "-01T12:00:00"),
     offset = (first.getDay() + 6) % 7,
     days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -127,13 +138,16 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
       </Heading>
       <section className="card">
         <div className="toolbar">
-          <Btn icon="left" small onClick={() => changeMonth(-1)}>
+          <Btn icon="left" small onClick={() => moveCalendar(-1)}>
             Назад
           </Btn>
           <h2 style={{ flex: 1, textTransform: "capitalize" }}>
-            {dateLabel(month + "-01", { month: "long", year: "numeric" })}
+            {calendarView === "month"
+              ? dateLabel(month + "-01", { month: "long", year: "numeric" })
+              : calendarView === "day" ? dateLabel(day)
+              : dateLabel(weekStart, { day: "numeric", month: "short" }) + " – " + dateLabel(shiftDate(weekStart, 6))}
           </h2>
-          <Btn icon="right" small onClick={() => changeMonth(1)}>
+          <Btn icon="right" small onClick={() => moveCalendar(1)}>
             Далі
           </Btn>
           <Btn
@@ -145,6 +159,11 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
           >
             Сьогодні
           </Btn>
+          <div className="calendar-view-switch" aria-label="Вигляд календаря">
+            {([["day", "День"], ["week", "Тиждень"], ["month", "Місяць"]] as const).map(([value, label]) => (
+              <button type="button" key={value} aria-pressed={calendarView === value} onClick={() => setCalendarView(value)}>{label}</button>
+            ))}
+          </div>
           <select
             value={doctor}
             onChange={(e) => setDoctor(e.target.value)}
@@ -162,39 +181,54 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
             {rooms.map(room => <option key={room} value={room}>{room}</option>)}
           </select>
         </div>
-        <div className="calendar">
+        {calendarView !== "month" && <CalendarTimeline ctx={ctx} dates={timelineDates} roomFilter={roomFilter} />}
+        {calendarView === "month" && <div className="calendar">
           {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"].map((d) => (
             <div className="weekday" key={d}>
               {d}
             </div>
           ))}
           {Array.from({ length: offset }, (_, i) => (
-            <div key={"empty" + i} />
+            <div className="calendar-blank" key={"empty" + i} />
           ))}
           {Array.from({ length: days }, (_, i) => {
             const d = month + "-" + String(i + 1).padStart(2, "0"),
-              list = appointments(d, doctor).filter(a => !roomFilter || roomOf(a.room) === roomFilter);
+              list = appointments(d, doctor, showCancelled).filter(a => !roomFilter || roomOf(a.room) === roomFilter);
             return (
               <button
                 key={d}
                 className={"cal-day " + (d === day ? "today" : "")}
+                aria-pressed={d === day}
                 onClick={() => setDay(d)}
               >
-                <b>{i + 1}</b>
-                {!roomFilter ? rooms.map(room => {
-                  const count = list.filter(a => roomOf(a.room) === room).length;
-                  return count ? <span key={room} className="cal-event room-count">{room} · {count}</span> : null;
-                }) : list.slice(0, 2).map((a) => (
-                  <span key={a.id} className="cal-event">
-                    {a.time} · {patientName(a.patient)}{a.room && " · " + a.room}
-                    {isPaid(a.id) && <b> · Сплачено</b>}
-                  </span>
-                ))}
-                {roomFilter && list.length > 2 && <small>+{list.length - 2}</small>}
+                <span className="cal-day-number">{i + 1}</span>
+                <span className="cal-day-mobile">{dateLabel(d, { weekday: "short", day: "numeric", month: "short" })}</span>
+                {!list.length && <span className="cal-no-appointments">Немає записів</span>}
+                {rooms.map(room => {
+                  const entries = list.filter(a => roomOf(a.room) === room);
+                  if (!entries.length) return null;
+                  return (
+                    <span className="cal-room" key={room}>
+                      <span className="cal-room-label">{room}</span>
+                      <span className="cal-times">
+                        {entries.map(a => (
+                          <span
+                            key={a.id}
+                            className={"cal-time" + (a.status === "Скасовано" ? " cancelled" : "") + (isPaid(a.id) ? " paid" : "")}
+                            title={a.time + " · " + patientName(a.patient) + " · " + room + " · " + a.status + (isPaid(a.id) ? " · Сплачено" : "")}
+                          >
+                            {a.time}
+                            <span className="sr-only"> · {patientName(a.patient)} · {a.status}{isPaid(a.id) ? " · Сплачено" : ""}</span>
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                  );
+                })}
               </button>
             );
           })}
-        </div>
+        </div>}
       </section>
       <section className="card section-block">
         {cardTitle(ctx, dateLabel(day), undefined, textLink("Додати", () => open("appointment")))}

@@ -1,3 +1,4 @@
+import { availableTimes } from '@/lib/availability';
 import { withoutAppointment } from '@/lib/appointment-state';
 import { perioError, type Field } from '@/lib/form-validation';
 import { type StatsPeriod } from '@/lib/statistics';
@@ -352,7 +353,12 @@ export function useClinicWorkspace() {
           f("phone", "Телефон", "tel", p?.phone),
           area("notes", "Примітки / анамнез", p?.notes),
         ];
-      case "appointment":
+      case "appointment": {
+        const suggestedDoctor = m.time && m.date && m.room
+          ? data.doctors.find(d => availableTimes(data.appointments, {
+              date: m.date!, doctor: d.id, room: m.room!, duration: 45,
+            }, new Date()).includes(m.time!))?.id
+          : undefined;
         return [
           select(
             "patient",
@@ -360,7 +366,7 @@ export function useClinicWorkspace() {
             patientChoices(a?.patient || m.patient),
             a?.patient || m.patient,
           ),
-          select("doctor", "Лікар", data.doctors, a?.doctor || doctor),
+          select("doctor", "Лікар", data.doctors, a?.doctor || m.doctor || doctor || suggestedDoctor),
           select("service", "Послуга", data.services, a?.service),
           f("room", "Кабінет", "select", a?.room || m.room || "", {
             options: [
@@ -372,19 +378,20 @@ export function useClinicWorkspace() {
             "date",
             "Дата",
             "date",
-            a?.date || (view === "calendar" ? day : todayValue),
+            a?.date || m.date || (view === "calendar" ? day : todayValue),
           ),
           {
             ...num("duration", "Тривалість, хв", a?.duration || 45, 5, 480),
             step: "1",
           },
-          f("time", "Час", "time", a?.time || ""),
+          f("time", "Час", "time", a?.time || m.time || ""),
           f("status", "Статус", "select", a?.status || "Підтверджено", {
             options: ["Підтверджено", "Очікує", "Завершено", "Скасовано"].map(
               (x) => ({ value: x, label: x }),
             ),
           }),
         ];
+      }
       case "doctor":
         return [
           f("name", "ПІБ", "text", d?.name),

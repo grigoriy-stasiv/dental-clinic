@@ -89,6 +89,9 @@ export function EntryForm({
     e.preventDefault();
     if (busy) return;
     const next = validateFields(activeFields, values, dateKey(new Date()));
+    if (booking && values.status !== "Скасовано" && values.time && !slots.includes(values.time)) {
+      next.time = "Цей час недоступний для вибраного лікаря, кабінету або тривалості. Оберіть вільний час.";
+    }
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -120,11 +123,12 @@ export function EntryForm({
     setErrors((prev) => {
       const next = { ...prev };
       delete next[name];
+      if (booking && ["date", "doctor", "room", "duration"].includes(name)) delete next.time;
       return next;
     });
     setValues((prev) => ({
       ...prev, [name]: value,
-      ...(booking && ["date", "doctor", "room", "duration"].includes(name) ? { time: "" } : {}),
+      ...(booking && ["date", "room"].includes(name) ? { time: "" } : {}),
     }));
     onChange?.(name, value, (patch) =>
       setValues((prev) => ({ ...prev, ...patch })),
@@ -150,6 +154,7 @@ export function EntryForm({
                   </div>
                   {!slots.length && <p className="notice">Вільних годин на цю дату немає.</p>}
                 </>}
+              {values.time && !slots.includes(values.time) && <p className="field-error">Обраний час {values.time} недоступний для поточних параметрів. Оберіть вільний час або змініть тривалість чи лікаря.</p>}
               {errors.time && <small className="field-error">{errors.time}</small>}
             </fieldset>
           );
