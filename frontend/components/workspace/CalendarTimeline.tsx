@@ -1,3 +1,4 @@
+import { AppointmentStatusDot } from "./AppointmentStatusDot";
 import { useEffect, useRef } from "react";
 import { calendarBounds, freeCalendarSlots, layoutAppointments } from "@/lib/calendar-layout";
 import { clinicRooms, dateLabel, type Appointment } from "@/lib/types";
@@ -71,12 +72,12 @@ export function CalendarTimeline({ ctx, dates, roomFilter }: { ctx: WorkspaceCon
             ))}
             {layoutAppointments(items.filter(a => a.date === date && roomOf(a) === room)).map(({ item: a, start: from, end: to, lane, lanes }) => {
               const color = colors[Math.max(0, data.doctors.findIndex(d => d.id === a.doctor)) % colors.length];
-              const label = `${a.time}–${clock(to)} · ${patientName(a.patient)} · ${doctorName(a.doctor)} · ${serviceName(a.service)} · ${room}`;
+              const label = `${a.time}–${clock(to)} · ${patientName(a.patient)} · ${doctorName(a.doctor)} · ${serviceName(a.service)} · ${room} · ${a.status}`;
               return (
                 <button type="button" key={a.id} className={`timeline-event ${color}${a.status === "Скасовано" ? " cancelled" : ""}`}
                   style={{ top: (from - start) * pixelsPerMinute, height: Math.max(34, (to - from) * pixelsPerMinute - 2), left: `calc(${lane * 100 / lanes}% + 2px)`, width: `calc(${100 / lanes}% - 4px)` }}
                   title={label} aria-label={label} onClick={() => { selectDate(date); open("appointment", { id: a.id }); }}>
-                  <span className="timeline-event-time">{a.time}–{clock(to)}{isPaid(a.id) ? " · ✓" : ""}</span>
+                  <span className="timeline-event-time"><AppointmentStatusDot status={a.status} />{a.time}–{clock(to)}{isPaid(a.id) ? " · ✓" : ""}</span>
                   <strong>{patientName(a.patient)}</strong>
                   <span>{doctorName(a.doctor)}</span>
                   <span>{serviceName(a.service)}</span>

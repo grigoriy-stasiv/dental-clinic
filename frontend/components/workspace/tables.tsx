@@ -81,6 +81,9 @@ export function appointmentTable(ctx: WorkspaceContext, list: Appointment[], com
                     >
                       Видалити
                     </button>
+                    {a.status !== "Скасовано" && (
+                      <Btn small onClick={() => open("reminder", { id: a.id })}>Нагадати у Viber</Btn>
+                    )}
                     {a.status !== "Скасовано" && paymentFor(a.id) && !isPaid(a.id) && (
                       <Btn
                         small

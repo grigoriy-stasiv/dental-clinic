@@ -60,7 +60,7 @@ export default function LoginPage() {
       <section className={styles.panel}>
         <div className={styles.brand}>
           <Image
-            src="/clinic-logo.jpeg"
+            src="/clinic-logo.png"
             width={480}
             height={370}
             alt="Оксани Стасів — стоматологія"

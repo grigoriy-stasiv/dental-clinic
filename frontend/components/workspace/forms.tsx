@@ -1,5 +1,5 @@
 import { validateFields, type Field } from '@/lib/form-validation';
-import { dateKey, type Appointment, type Service, type InvoiceItem } from '@/lib/types';
+import { dateKey, type Appointment, type Service, type InvoiceItem, type TreatmentProcedure } from '@/lib/types';
 import { bookingTimeSlots } from '@/lib/availability';
 import { useState, type FormEvent } from 'react';
 import { Btn } from './ui';
@@ -48,6 +48,7 @@ export function EntryForm({
   onChange,
   booking,
   invoice,
+  treatment,
 }: {
   fields: Field[];
   onChange?: (
@@ -60,6 +61,7 @@ export function EntryForm({
   busy: boolean;
   booking?: { appointments: Appointment[]; editingId?: string; existingTime?: string };
   invoice?: { services: Service[]; items?: InvoiceItem[] };
+  treatment?: { procedures?: TreatmentProcedure[] };
 }) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((x) => [x.name, String(x.value ?? "")])),
@@ -67,6 +69,10 @@ export function EntryForm({
   const [extraItems, setExtraItems] = useState<{ service: string; price: string }[]>(() =>
     invoice?.items?.slice(1).map(item => ({ service: item.service, price: String(item.price) })) || []
   );
+  const [procedures, setProcedures] = useState<{ title: string; amount: string }[]>(() =>
+    treatment?.procedures?.slice(1).map(p => ({ title: p.title, amount: String(p.amount ?? "") })) || []
+  );
+  const [procedureError, setProcedureError] = useState("");
   const [invoiceError, setInvoiceError] = useState("");
   function addItem() {
     setExtraItems(items => [...items, { service: "", price: "" }]);
@@ -104,6 +110,22 @@ export function EntryForm({
     fields
       .filter((x) => x.type === "number" && values[x.name]?.trim() !== "")
       .forEach((x) => (data[x.name] = Number(values[x.name])));
+    if (treatment) {
+      const toProcedure = (title: string, amount: string): TreatmentProcedure => ({
+        title: title.trim(), ...(amount.trim() ? { amount: Number(amount) } : {}),
+      });
+      const entries = [toProcedure(values.title || "", values.amount || ""),
+        ...procedures.map(p => toProcedure(p.title, p.amount))];
+      if (entries.length > 100 || entries.some(p => !p.title || (p.amount !== undefined &&
+          (!Number.isFinite(p.amount) || p.amount < 0 || !Number.isSafeInteger(Math.round(p.amount * 100)) ||
+           Math.abs(p.amount * 100 - Math.round(p.amount * 100)) > 0.000001)))) {
+        setProcedureError("Вкажіть назви процедур і, за потреби, коректну вартість.");
+        return;
+      }
+      data.procedures = entries;
+      data.title = entries[0].title;
+      data.amount = entries.reduce((sum, p) => sum + Math.round((p.amount ?? 0) * 100), 0) / 100;
+    }
     if (invoice) {
       const items = [
         { service: values.service, price: Number(values.amount) },
@@ -170,6 +192,44 @@ export function EntryForm({
               >,
             ) => change(x.name, e.target.value),
           };
+          if (treatment && x.name === "title") return (
+            <div className="full" key={x.name}>
+              <div className="actions" style={{ alignItems: "end" }}>
+                <label style={{ flex: 1 }}>Основна процедура
+                  <input {...props} type="text" />
+                  {errors.title && <small id="error-title" className="field-error">{errors.title}</small>}
+                </label>
+                <button type="button" className="btn small" disabled={procedures.length >= 99} onClick={() => {
+                  setProcedures(list => [...list, { title: "", amount: "" }]); setProcedureError("");
+                }}>+ Процедура</button>
+              </div>
+              <label>Вартість основної процедури, ₴ (необов’язково)
+                <input type="number" min="0" step="0.01" value={values.amount ?? ""} onChange={e => change("amount", e.target.value)} />
+                {errors.amount && <small className="field-error">{errors.amount}</small>}
+              </label>
+              {procedures.map((p, index) => (
+                <div className="form-grid" key={index}>
+                  <label>Назва процедури
+                    <input value={p.title} onChange={e => {
+                      setProcedures(list => list.map((item, i) => i === index ? { ...item, title: e.target.value } : item));
+                      setProcedureError("");
+                    }} />
+                  </label>
+                  <label>Вартість, ₴ (необов’язково)
+                    <input type="number" min="0" step="0.01" value={p.amount} onChange={e => {
+                      setProcedures(list => list.map((item, i) => i === index ? { ...item, amount: e.target.value } : item));
+                      setProcedureError("");
+                    }} />
+                  </label>
+                  <button type="button" className="btn small action-delete" onClick={() => {
+                    setProcedures(list => list.filter((_, i) => i !== index)); setProcedureError("");
+                  }}>Видалити процедуру</button>
+                </div>
+              ))}
+              {procedureError && <p role="alert" className="field-error">{procedureError}</p>}
+            </div>
+          );
+          if (treatment && x.name === "amount") return null;
           return (
             <label key={x.name} className={x.full ? "full" : ""}>
               {invoice && x.name === "amount" ? "Вартість основної послуги, ₴" : x.label}

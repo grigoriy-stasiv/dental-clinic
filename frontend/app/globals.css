@@ -1139,7 +1139,7 @@ textarea {
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: #f8f8f8;
+  background: #654330;
   flex-shrink: 0;
 }
 .logo-brand img {
@@ -1589,3 +1589,28 @@ h1, h2 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; l
 .timeline-slot:hover span, .timeline-slot:focus-visible span { display: block; }
 .timeline-event { z-index: 1; }
 .timeline-event:hover, .timeline-event:focus-visible { z-index: 2; }
+
+.appointment-status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+  vertical-align: middle;
+  margin-right: 5px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
+}
+.appointment-status-dot.confirmed { background: #239448; }
+.appointment-status-dot.cancelled { background: #d12e38; }
+.appointment-status-dot.waiting { background: #d59a23; }
+.appointment-status-dot.completed { background: #718096; }
+.calendar-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.calendar-status-legend > span { display: inline-flex; align-items: center; }
+.timeline-event .timeline-event-time { display: flex; align-items: center; }

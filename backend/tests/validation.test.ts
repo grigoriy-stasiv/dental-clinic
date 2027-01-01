@@ -11,6 +11,10 @@ test('calendar dates reject impossible days and accept leap days',()=>{
 test('patient requires a past or present birth date and a name',()=>{
  const patient={name:'Тест',birth:'2000-01-01',phone:'123'};
  assert.equal(validationError('patients',patient,'2026-12-29'),null);
+ assert.equal(validationError('patients',{...patient,address:''},'2026-12-29'),null);
+ assert.equal(validationError('patients',{...patient,address:'Київ, вул. Тестова, 1'},'2026-12-29'),null);
+ assert.ok(validationError('patients',{...patient,address:123},'2026-12-29'));
+ assert.ok(validationError('patients',{...patient,address:'а'.repeat(501)},'2026-12-29'));
  assert.ok(validationError('patients',{...patient,birth:'2030-01-01'},'2026-12-29'));
  assert.ok(validationError('patients',{...patient,name:'   '},'2026-12-29'));
 });
@@ -68,4 +72,16 @@ test('optional fields, selections and number bounds behave consistently',()=>{
  assert.deepEqual(validateFields(fields,{notes:'',service:'s1',duration:'45'},'2026-12-29'),{});
  const errors=validateFields(fields,{notes:'',service:'missing',duration:'481'},'2026-12-29');
  assert.ok(errors.service);assert.ok(errors.duration);
+});
+
+test('treatment description is optional and procedure totals are validated',()=>{
+ const record={patient:'p',doctor:'d',date:'2026-12-29',title:'Огляд',amount:150,procedures:[{title:'Огляд',amount:100},{title:'Знімок',amount:50}]};
+ assert.equal(validationError('records',record),null);
+ assert.equal(validationError('records',{...record,text:''}),null);
+ assert.equal(validationError('records',{...record,amount:0,procedures:[{title:'Огляд'},{title:'Знімок'}]}),null);
+ assert.equal(validationError('records',{...record,amount:50,procedures:[{title:'Огляд'},{title:'Знімок',amount:50}]}),null);
+ assert.ok(validationError('records',{...record,procedures:[{title:'Огляд',amount:null}]}));
+ assert.ok(validationError('records',{...record,amount:100}));
+ assert.ok(validationError('records',{...record,procedures:[{title:'Огляд',amount:-1}]}));
+ assert.ok(validationError('records',{...record,procedures:[]}));
 });

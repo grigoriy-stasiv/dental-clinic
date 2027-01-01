@@ -1,5 +1,6 @@
 import { clinicRooms, dateLabel, money, shiftDate } from '@/lib/types';
 import Icon from '../Icon';
+import { AppointmentStatusDot } from "./AppointmentStatusDot";
 import { CalendarTimeline } from "./CalendarTimeline";
 import { useState } from 'react';
 import type { WorkspaceContext } from './controller';
@@ -181,6 +182,19 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
             {rooms.map(room => <option key={room} value={room}>{room}</option>)}
           </select>
         </div>
+        <label className="stat-note">
+          <input
+            type="checkbox"
+            checked={showCancelled}
+            onChange={(e) => setShowCancelled(e.target.checked)}
+          />{" "}
+          Показати скасовані
+        </label>
+        <div className="calendar-status-legend" aria-label="Статуси записів">
+          {["Підтверджено", "Скасовано", "Очікує", "Завершено"].map(status => (
+            <span key={status}><AppointmentStatusDot status={status} />{status}</span>
+          ))}
+        </div>
         {calendarView !== "month" && <CalendarTimeline ctx={ctx} dates={timelineDates} roomFilter={roomFilter} />}
         {calendarView === "month" && <div className="calendar">
           {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"].map((d) => (
@@ -217,7 +231,7 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
                             className={"cal-time" + (a.status === "Скасовано" ? " cancelled" : "") + (isPaid(a.id) ? " paid" : "")}
                             title={a.time + " · " + patientName(a.patient) + " · " + room + " · " + a.status + (isPaid(a.id) ? " · Сплачено" : "")}
                           >
-                            {a.time}
+                            <AppointmentStatusDot status={a.status} />{a.time}
                             <span className="sr-only"> · {patientName(a.patient)} · {a.status}{isPaid(a.id) ? " · Сплачено" : ""}</span>
                           </span>
                         ))}
@@ -232,14 +246,7 @@ export function Calendar({ ctx }: { ctx: WorkspaceContext }) {
       </section>
       <section className="card section-block">
         {cardTitle(ctx, dateLabel(day), undefined, textLink("Додати", () => open("appointment")))}
-        <label className="stat-note">
-          <input
-            type="checkbox"
-            checked={showCancelled}
-            onChange={(e) => setShowCancelled(e.target.checked)}
-          />{" "}
-          Показати скасовані
-        </label>
+
       </section>
       <div className="room-schedules">
         {visibleRooms.map(room => {

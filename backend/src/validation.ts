@@ -4,7 +4,7 @@ import { clinicRooms, type CollectionName } from './types.js';
 const requiredText:Record<CollectionName,string[]>={
  doctors:['name','specialty'],patients:['name','birth','phone'],services:['name'],
  appointments:['patient','doctor','date','time','service','status'],
- records:['patient','doctor','date','title','text'],plans:['patient','doctor','date','description'],
+ records:['patient','doctor','date','title'],plans:['patient','doctor','date','description'],
  invoices:['patient','doctor','service','date','description'],perio:['patient'],
  stock:['name','unit','warehouse'],movements:['date','name','type','warehouse']
 };
@@ -29,7 +29,18 @@ export function validationError(name:CollectionName,data:Record<string,unknown>,
   if(typeof value!=='number'||!Number.isFinite(value)||value<0)return 'Поле «'+(fieldNames[key]||key)+'» має містити невід’ємне число.';
  }
  if(data.date!==undefined&&!validDate(data.date))return 'Вкажіть коректну дату.';
+ if(name==='records'&&data.text!==undefined&&typeof data.text!=='string')return 'Опис лікування має бути текстом.';
+ if(name==='records'&&data.procedures!==undefined){
+  if(!Array.isArray(data.procedures)||!data.procedures.length||data.procedures.length>100)return 'Вкажіть від 1 до 100 процедур.';
+  let cents=0;
+  for(const p of data.procedures){
+   if(!p||typeof p!=='object'||typeof p.title!=='string'||!p.title.trim()||(p.amount!==undefined&&(typeof p.amount!=='number'||!Number.isFinite(p.amount)||p.amount<0||!Number.isSafeInteger(Math.round(p.amount*100))||Math.abs(p.amount*100-Math.round(p.amount*100))>0.000001)))return 'Перевірте назви та вартість процедур.';
+   cents+=Math.round((p.amount??0)*100);
+  }
+  if(!Number.isSafeInteger(cents)||data.title!==data.procedures[0].title||Math.abs(Number(data.amount)-cents/100)>0.000001)return 'Загальна вартість процедур не збігається.';
+ }
  if(name==='records'&&data.appointment!==undefined&&(typeof data.appointment!=='string'))return 'Некоректний прийом.';
+ if(name==='patients'&&data.address!==undefined&&(typeof data.address!=='string'||data.address.length>500))return 'Домашня адреса має містити до 500 символів.';
  if(name==='patients'&&data.sex!==undefined&&(typeof data.sex!=='string'||!['','Жіноча','Чоловіча'].includes(data.sex)))return 'Оберіть коректне значення поля «Стать».';
  if(name==='patients'&&(!validDate(data.birth)||data.birth>today))return 'Вкажіть коректну дату народження, не пізніше сьогодні.';
  if(data.paidAt!==undefined&&data.paidAt!==''&&!validDate(data.paidAt))return 'Вкажіть коректну дату оплати.';

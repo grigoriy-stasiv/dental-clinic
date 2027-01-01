@@ -1,3 +1,4 @@
+import { ViberReminder } from './ViberReminder';
 import { previewType } from '@/lib/file-preview';
 import { dateLabel } from '@/lib/types';
 import type { WorkspaceContext } from './controller';
@@ -57,6 +58,7 @@ export function FilePreview({ ctx }: { ctx: WorkspaceContext }) {
 export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
   const { modal, data, today, fieldsFor, setModal, submitEntry, busy, selectedAppointment, deleteAppointment } = ctx;
   if (!modal) return null;
+  if (modal.kind === "reminder") return <ViberReminder key={modal.id} ctx={ctx} />;
   if (modal.kind === "patient") return <PatientView ctx={ctx} />;
   if (modal.kind === "file-preview") return <FilePreview ctx={ctx} />;
   if (modal.kind === "perio") return <PerioView ctx={ctx} />;
@@ -102,6 +104,9 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
         onClose={() => setModal(null)}
         onSubmit={submitEntry}
         busy={busy}
+        treatment={modal.kind === "record" ? {
+          procedures: data.records.find(r => r.id === modal.id)?.procedures,
+        } : undefined}
         invoice={modal.kind === "invoice" ? {
           services: data.services,
           items: data.invoices.find(i => i.id === modal.id)?.items,
@@ -144,6 +149,9 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
       />
       {modal.kind === "appointment" && selectedAppointment && (
         <div className="form-actions">
+          {selectedAppointment.status !== "Скасовано" && <Btn small onClick={() =>
+            ctx.open("reminder", { id: selectedAppointment.id })
+          }>Нагадати у Viber</Btn>}
           {selectedAppointment.status !== "Скасовано" && <Btn small onClick={() =>
             ctx.open("record", {
               patient: selectedAppointment.patient,

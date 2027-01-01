@@ -59,7 +59,7 @@ export default function WorkspaceShell({
           onClick={() => navigate("dashboard")}
         >
           <Image
-            src="/clinic-logo.jpeg"
+            src="/clinic-logo.png"
             width={480}
             height={370}
             alt="Оксани Стасів — стоматологія"

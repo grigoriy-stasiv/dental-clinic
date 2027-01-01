@@ -171,6 +171,10 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
               <small>Телефон</small>
               <b>{p.phone}</b>
             </div>
+            <div className="detail">
+              <small>Домашня адреса</small>
+              <b>{(p.address ?? p.form043?.address) || "Не вказано"}</b>
+            </div>
           </div>
           <div className="section-block">
             <h3>Анамнез</h3>
@@ -199,13 +203,10 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
             </PaginatedList>
           </div>
           <div className="section-block">
-            {cardTitle(ctx, "Історія лікування", undefined, <Btn
-              small
-              icon="plus"
-              onClick={() => open("record", { patient: p.id })}
-            >
-              Додати
-            </Btn>)}
+            {cardTitle(ctx, "Історія лікування", undefined, <div className="actions">
+              <Btn small icon="plus" onClick={() => open("record", { patient: p.id })}>Додати запис</Btn>
+              <Btn small primary onClick={() => open("record", { patient: p.id, manual: true })}>Ввести вручну</Btn>
+            </div>)}
             <div className="stack">
               <PaginatedList pageSize={5} alwaysShow controlsAtTop items={data.records.filter((r) => r.patient === p.id)} resetKey={p.id}>
               {(pageItems) => pageItems.map((r) => (
@@ -225,9 +226,12 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
                     </div>
                     <h3>{r.title}</h3>
                     {r.appointment && <small className="muted">Пов’язано з прийомом</small>}
-                    <p>{r.text}</p>
+                    {r.procedures && r.procedures.length > 1 && <ul>
+                      {r.procedures.map((procedure, index) => <li key={index}>{procedure.title}{procedure.amount !== undefined ? " · " + money(procedure.amount) : ""}</li>)}
+                    </ul>}
+                    {r.text && <p>{r.text}</p>}
                     <p>Рецепт: {r.rx || "—"}</p>
-                    <p>Вартість: {money(r.amount)}</p>
+                    <p>Вартість: {r.procedures && !r.procedures.some(p => p.amount !== undefined) ? "Не вказано" : money(r.amount)}</p>
                   </div>
                 ))}
             </PaginatedList>

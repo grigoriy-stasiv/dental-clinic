@@ -20,7 +20,7 @@ export function useClinicWorkspace() {
     [month, setMonth] = useState(""),
     [doctor, setDoctor] = useState("");
 
-  const [showCancelled, setShowCancelled] = useState(false);
+  const [showCancelled, setShowCancelled] = useState(true);
 
   const [showArchivedPatients, setShowArchivedPatients] = useState(false);
 
@@ -351,6 +351,7 @@ export function useClinicWorkspace() {
             ],
           }),
           f("phone", "Телефон", "tel", p?.phone),
+          f("address", "Домашня адреса", "text", p?.address ?? p?.form043?.address ?? "", { required: false }),
           area("notes", "Примітки / анамнез", p?.notes),
         ];
       case "appointment": {
@@ -385,8 +386,8 @@ export function useClinicWorkspace() {
             step: "1",
           },
           f("time", "Час", "time", a?.time || m.time || ""),
-          f("status", "Статус", "select", a?.status || "Підтверджено", {
-            options: ["Підтверджено", "Очікує", "Завершено", "Скасовано"].map(
+          f("status", "Статус", "select", a?.status || "Очікує", {
+            options: ["Очікує", "Підтверджено", "Завершено", "Скасовано"].map(
               (x) => ({ value: x, label: x }),
             ),
           }),
@@ -420,19 +421,19 @@ export function useClinicWorkspace() {
         const linked = r?.appointment || m.appointment || "";
         const visit = data.appointments.find(a => a.id === linked);
         return [
-          f("appointment", "Прийом", "select", linked, {
+          ...(m.manual ? [] : [f("appointment", "Прийом", "select", linked, {
             required: false,
             options: [
               { value: "", label: "Без прийому" },
               ...data.appointments.filter(a => a.patient === (m.patient || r?.patient) && a.status !== "Скасовано")
                 .map(a => ({ value: a.id, label: dateLabel(a.date) + " " + a.time + " · " + serviceName(a.service) })),
             ],
-          }),
+          })]),
           select("doctor", "Лікар", data.doctors, r?.doctor || visit?.doctor),
           f("date", "Дата", "date", r?.date || visit?.date || todayValue),
-          f("title", "Назва / процедура", "text", r?.title || (visit ? serviceName(visit.service) : "")),
-          num("amount", "Вартість, ₴", r?.amount),
-          area("text", "Опис лікування", r?.text, true),
+          f("title", "Основна процедура", "text", r?.procedures?.[0]?.title || r?.title || (visit ? serviceName(visit.service) : "")),
+          f("amount", "Вартість основної процедури, ₴", "number", r?.procedures ? (r.procedures[0]?.amount ?? "") : (r?.amount ?? ""), { required: false, min: 0, step: "0.01" }),
+          area("text", "Опис лікування", r?.text),
           area("rx", "Рецепт", r?.rx),
         ];
       }
@@ -583,7 +584,7 @@ export function useClinicWorkspace() {
           f("birth", formLabels.birth, "date", selectedPatient?.birth),
           f("sex", formLabels.sex, "text", form.sex || selectedPatient?.sex || "", { required: false }),
           ...["address", "work", "family"].map((k) =>
-            f(k, formLabels[k], "text", form[k] || "", { required: false }),
+            f(k, formLabels[k], "text", form[k] ?? (k === "address" ? selectedPatient?.address : "") ?? "", { required: false }),
           ),
           f("date", formLabels.date, "date", form.date || todayValue),
           f(
@@ -847,11 +848,12 @@ export function useClinicWorkspace() {
 
   const modalTitles: Record<string, string> = {
     appointment: modal?.id ? "Редагувати запис" : "Запис на прийом",
+    reminder: "Нагадування у Viber",
     "patient-edit": "Картка пацієнта",
     doctor: "Лікар",
     service: "Послуга",
     plan: "План лікування",
-    record: "Запис лікування",
+    record: modal?.manual ? "Ручний запис лікування" : "Запис лікування",
     invoice: modal?.id ? "Редагувати рахунок" : "Новий рахунок",
     "link-invoice": "Прив’язати рахунок до запису",
     stock: "Новий товар",

@@ -24,6 +24,7 @@ export type ModalState = {
   time?: string;
   plan?: string;
   appointment?: string;
+  manual?: boolean;
   tab?: string;
   title?: string;
   rows?: [string, string][];
