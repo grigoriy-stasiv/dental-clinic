@@ -1,3 +1,4 @@
+import { PatientVisitDetails } from './PatientVisitDetails';
 import { invoiceServicesLabel } from '@/lib/invoice-label';
 import { PaginatedList } from "./PaginatedList";
 import { previewType } from '@/lib/file-preview';
@@ -193,6 +194,7 @@ export function PatientView({ ctx }: { ctx: WorkspaceContext }) {
                   </div>
                   <p>{doctorName(a.doctor)} · {serviceName(a.service)}</p>
                   {a.room && <p className="muted">{a.room}</p>}
+                  <PatientVisitDetails ctx={ctx} visit={a} />
                   {a.status !== "Скасовано" && <div className="actions">
                     <Btn small icon="plus" onClick={() => open("record", { patient: p.id, appointment: a.id, doctor: a.doctor })}>
                       Додати лікування

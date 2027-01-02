@@ -1614,3 +1614,38 @@ h1, h2 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; l
 }
 .calendar-status-legend > span { display: inline-flex; align-items: center; }
 .timeline-event .timeline-event-time { display: flex; align-items: center; }
+
+.visit-details {
+  margin: 10px 0;
+  border: 2px solid #4d806a;
+  box-shadow: 0 2px 6px rgb(38 83 62 / 12%);
+  border-radius: 8px;
+  background: #f8faf9;
+}
+.visit-details summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  background: #dceee4;
+  border-radius: 6px;
+  color: #28634f;
+  font-weight: 600;
+  font-size: 13px;
+}
+.visit-details-body { padding: 0 12px 12px; }
+.visit-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.visit-details-grid dt { color: var(--muted); font-size: 11px; }
+.visit-details-grid dd { margin: 3px 0 0; font-size: 13px; font-weight: 600; }
+.visit-detail-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.visit-detail-section h4 { margin: 0 0 5px; font-size: 14px; }
+.visit-detail-entry { padding: 7px 0; }
+.visit-detail-entry + .visit-detail-entry { border-top: 1px solid var(--line); }
+.visit-detail-entry p, .visit-detail-entry li { white-space: pre-wrap; overflow-wrap: anywhere; }
