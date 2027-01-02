@@ -1,3 +1,4 @@
+import { ViberReminderAction } from "./ViberReminderAction";
 import { ViberReminder } from './ViberReminder';
 import { previewType } from '@/lib/file-preview';
 import { dateLabel } from '@/lib/types';
@@ -149,9 +150,7 @@ export function ModalContent({ ctx }: { ctx: WorkspaceContext }) {
       />
       {modal.kind === "appointment" && selectedAppointment && (
         <div className="form-actions">
-          {selectedAppointment.status !== "Скасовано" && <Btn small onClick={() =>
-            ctx.open("reminder", { id: selectedAppointment.id })
-          }>Нагадати у Viber</Btn>}
+          <ViberReminderAction ctx={ctx} appointment={selectedAppointment} />
           {selectedAppointment.status !== "Скасовано" && <Btn small onClick={() =>
             ctx.open("record", {
               patient: selectedAppointment.patient,
